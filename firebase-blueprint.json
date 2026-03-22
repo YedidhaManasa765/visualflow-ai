@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Flowchart": {
+      "title": "Flowchart",
+      "description": "A flowchart diagram with nodes and edges.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the flowchart."
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "React Flow nodes."
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "React Flow edges."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns this flowchart."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the flowchart was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the flowchart was last updated."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the flowchart is shared publicly."
+        }
+      },
+      "required": ["title", "nodes", "edges", "userId", "createdAt", "updatedAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile information.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "photoURL": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        }
+      },
+      "required": ["displayName", "email"]
+    }
+  },
+  "firestore": {
+    "/flowcharts/{flowchartId}": {
+      "schema": "Flowchart",
+      "description": "Collection of user flowcharts."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles."
+    }
+  }
+}

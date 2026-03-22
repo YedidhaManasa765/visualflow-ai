@@ -1,0 +1,8 @@
+{
+  "name": "Visual Flow AI",
+  "description": "AI-powered tool that converts ideas, voice, and images into interactive flowcharts and workflows.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ]
+}

@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "manasayedidha@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidFlowchart(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.nodes is list && data.edges is list &&
+             data.userId is string &&
+             data.createdAt is string &&
+             data.updatedAt is string;
+    }
+
+    // Flowcharts
+    match /flowcharts/{flowchartId} {
+      allow read: if isDocOwner() || (resource.data.isPublic == true);
+      allow create: if isAuthenticated() && isValidFlowchart(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow update: if isDocOwner() && isValidFlowchart(request.resource.data) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isDocOwner();
+    }
+
+    // Users
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && request.resource.data.role == 'user';
+      allow update: if isOwner(userId) && request.resource.data.role == resource.data.role;
+    }
+  }
+}
